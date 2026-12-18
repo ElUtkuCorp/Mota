@@ -78,6 +78,7 @@ jobs:
         with:
           name: mota-armv7-${{ github.sha }}
           path: dist/*
+          retention-days: 1
 
       - name: Adjuntar a la release
         if: github.event_name == 'release'
