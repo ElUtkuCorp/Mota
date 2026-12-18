@@ -10,12 +10,7 @@
       "branches": [
           "master"
       ]
-    },
-    "schedule": [
-      {
-        "cron": "24 17 * * 5"
-      }
-    ]
+    }
   },
   "jobs": {
     "analyze": {
