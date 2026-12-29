@@ -674,6 +674,15 @@
                 "confirmTitle": "Restore default Mota configuration?",
                 "confirmBody": "Are you sure that you want to restore the default configuration? This will not affect Wi-Fi settings, Map data etc."
             },
+            "install": {
+                "title": "Install the app",
+                "button": "Install",
+                "available": "Opens Mota in its own window, with its own icon, like any other app.",
+                "installed": "Mota is already installed on this device.",
+                "ios": "In Safari, tap Share and choose \"Add to Home Screen\".",
+                "insecure": "You are using HTTP and browsers only allow installing apps over HTTPS. Open Mota through an HTTPS address (for example, a reverse proxy) or create a shortcut from the browser menu.",
+                "manual": "Look for \"Install app\" or \"Add to Home screen\" in the browser menu."
+            },
             "friendlyName": {
                 "title": "Custom Friendly Name",
                 "description": "Set a custom friendly name for Network Advertisement, MQTT etc."

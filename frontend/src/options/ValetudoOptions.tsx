@@ -3,8 +3,10 @@ import {
     RestartAlt as ConfigRestoreIcon,
     SystemUpdateAlt as UpdaterIcon,
     Badge as FriendlyNameIcon,
+    InstallMobile as InstallIcon,
     Source as RepositoryIcon,
 } from "@mui/icons-material";
+import {ListItem, ListItemAvatar, ListItemText, Avatar} from "@mui/material";
 import {ListMenu} from "../components/list_menu/ListMenu";
 import PaperContainer from "../components/PaperContainer";
 import {
@@ -23,6 +25,7 @@ import {SpacerListMenuItem} from "../components/list_menu/SpacerListMenuItem";
 import { TextEditModalListMenuItem } from "../components/list_menu/TextEditModalListMenuItem";
 import { DuststreamingListMenuItem } from "../components/list_menu/DuststreamingListMenuItem";
 import {useTranslation} from "react-i18next";
+import {promptInstall, useInstallState} from "../installPrompt";
 
 
 const ConfigRestoreButtonListMenuItem = (): React.ReactElement => {
@@ -48,6 +51,41 @@ const ConfigRestoreButtonListMenuItem = (): React.ReactElement => {
             }}
             actionLoading={restoreDefaultConfigurationIsExecuting}
         />
+    );
+};
+
+// Mota: instalar la web como aplicación. Si el navegador no deja lanzarlo desde la página, se explica cómo hacerlo
+const InstallAppListMenuItem = (): React.ReactElement => {
+    const {t} = useTranslation();
+    const state = useInstallState();
+
+    if (state === "available") {
+        return (
+            <ButtonListMenuItem
+                primaryLabel={t("options.mota.install.title")}
+                secondaryLabel={t("options.mota.install.available")}
+                icon={<InstallIcon/>}
+                buttonLabel={t("options.mota.install.button")}
+                action={() => {
+                    void promptInstall();
+                }}
+                actionLoading={false}
+            />
+        );
+    }
+
+    return (
+        <ListItem style={{userSelect: "none"}}>
+            <ListItemAvatar>
+                <Avatar>
+                    <InstallIcon/>
+                </Avatar>
+            </ListItemAvatar>
+            <ListItemText
+                primary={t("options.mota.install.title")}
+                secondary={t(`options.mota.install.${state}`)}
+            />
+        </ListItem>
     );
 };
 
@@ -198,6 +236,7 @@ const ValetudoOptions = (): React.ReactElement => {
         const items = [
             <ConfigRestoreButtonListMenuItem key={"configRestoreAction"}/>,
             <SpacerListMenuItem key={"spacer0"}/>,
+            <InstallAppListMenuItem key={"installApp"}/>,
             <FriendlyNameEditModalListMenuItem key={"friendlyName"}/>,
             <UpdateProviderSelectListMenuItem key={"updateProviderSelect"}/>,
             <UpdateRepositoryEditModalListMenuItem key={"updateRepository"}/>,
