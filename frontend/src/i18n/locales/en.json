@@ -1331,7 +1331,7 @@
     },
     "fileUpdate": {
         "title": "Update from file",
-        "explanation": "The robot has no Internet access, so Mota cannot download new versions by itself. On your computer, download from the Mota release the binary for your robot (mota-armv7 or mota-armv7-lowmem) and the SHA256SUMS file, and upload the binary here.\nNothing is installed until you confirm that the SHA256 matches and press “Install”.",
+        "explanation": "The robot has no Internet access, so Mota cannot download new versions by itself. On your computer, download from the Mota release the binary for your robot (valetudo-armv7 or valetudo-armv7-lowmem) and the SHA256SUMS file, and upload the binary here.\nNothing is installed until you confirm that the SHA256 matches and press “Install”.",
         "loadError": "The update-from-file status could not be loaded: {{message}}",
         "megabytes": "{{value}} MB",
         "unknownVersion": "unknown",
