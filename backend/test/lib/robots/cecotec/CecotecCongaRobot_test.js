@@ -60,7 +60,10 @@ describe("CecotecCongaRobot", () => {
     it("flood-fills each room over the floor up to the walls", () => {
         const map = buildDeviceMap();
         const { floor, walls } = robot.getMapPixels(map);
-        const segments = robot.getSegmentEntities(map, robot.mapArrayToMatrix(walls, floor));
+        // Como lo llama onUpdateMap: la matriz solo se construye si hace falta
+        const segments = robot.getSegmentEntities(map, () => {
+            return robot.mapArrayToMatrix(walls, floor);
+        });
 
         assert.strictEqual(segments.length, 2);
 

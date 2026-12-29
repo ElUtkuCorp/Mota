@@ -26,8 +26,13 @@ class CecotecMapSegmentationCapability extends MapSegmentationCapability {
             throw new Error("There is no map in connected robot");
         }
 
+        // Mota: una programación o MQTT pueden pedir habitaciones que la interfaz ya no enseña. Con otro mapa del
+        // firmware, sus celdas caen en otro sitio de la casa
+        if (!this.robot.areRoomsOnFirmwareMap()) {
+            throw new Error("El mapa cargado en el robot no es el de las habitaciones: recupera el mapa o vuelve a dividirlo antes de limpiar por habitaciones.");
+        }
+
         const resolution = this.robot.getMapResolution(map);
-        const maxRectsPerRoom = Math.max(1, Math.floor(CecotecMapSegmentationCapability.MAX_ZONES / segments.length));
         const offset = map.size.y;
         // Mota: la celda (x, y) de Mota es el píxel del firmware (x, offset - y), que abarca de x a x + 1 y
         // de offset - y a offset - y + 1 (toCoordinate da la esquina inferior del píxel). Para que la zona
@@ -40,8 +45,13 @@ class CecotecMapSegmentationCapability extends MapSegmentationCapability {
         const areas = [];
         const sizes = [];
 
-        segments.forEach(segment => {
-            this.robot.virtualRooms.getCleaningRects(Number(segment.id), maxRectsPerRoom, resolution, forbidden).forEach(r => {
+        const ids = [...new Set(segments.map(segment => {
+            return Number(segment.id);
+        }))];
+        const plan = this.robot.virtualRooms.planCleaning(ids, CecotecMapSegmentationCapability.MAX_ZONES, resolution, forbidden);
+
+        plan.forEach(room => {
+            room.rects.forEach(r => {
                 const left = r.x0;
                 const right = r.x1 + 1;
                 const bottom = offset - r.y1;
@@ -57,22 +67,21 @@ class CecotecMapSegmentationCapability extends MapSegmentationCapability {
             });
         });
 
-        const sent = areas.slice(0, CecotecMapSegmentationCapability.MAX_ZONES);
-        const names = segments.map(segment => {
+        const names = plan.map(({id, coverage}) => {
             const room = this.robot.virtualRooms.getRooms().find(r => {
-                return r.id === Number(segment.id);
+                return r.id === id;
             });
 
-            return room ? `${room.id} "${room.name}"` : String(segment.id);
+            return `${id} "${room?.name}" ${Math.round(coverage * 100)} %`;
         });
 
-        Logger.info(`Room cleaning: rooms ${names.join(", ")}; ${sent.length} zones (cm): ${sizes.slice(0, sent.length).join(", ")}`);
+        Logger.info(`Room cleaning: rooms ${names.join(", ")}; ${areas.length} zones (cm): ${sizes.join(", ")}`);
 
-        if (sent.length === 0) {
+        if (areas.length === 0) {
             throw new Error("The selected rooms are empty");
         }
 
-        await this.robot.robot.cleanAreas(sent);
+        await this.robot.robot.cleanAreas(areas);
     }
 
     /**

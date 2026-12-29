@@ -40,6 +40,8 @@ class MotaCrashTrace {
         this.reportPreviousCrash();
 
         try {
+            // Los tipos de Node instalados aún no conocen excludeNetwork
+            /** @type {any} */
             // eslint-disable-next-line node/no-unsupported-features/node-builtins -- estable desde Node 13
             const report = process.report;
 

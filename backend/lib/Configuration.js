@@ -48,7 +48,8 @@ class Configuration {
 
     persist() {
         try {
-            fs.writeFileSync(this.location, this.getSerializedConfig());
+            // Mota: un corte de luz a mitad de la escritura devolvía toda la configuración a los valores de fábrica
+            Tools.WRITE_FILE_ATOMIC(this.location, this.getSerializedConfig());
         } catch (e) {
             Logger.error("Error while persisting configuration", e);
         }

@@ -283,6 +283,73 @@ class CecotecVirtualRooms {
     }
 
     /**
+     * Mota: reparte las zonas de una orden entre varias habitaciones. Cada una recibe primero su zona mayor y las que
+     * quedan van, de una en una, a la habitación en la que más suelo nuevo cubren. A partes iguales, las que no usaban
+     * las habitaciones pequeñas se perdían y las grandes quedaban a medias.
+     *
+     * @param {Array<number>} ids en el orden de limpieza
+     * @param {number} maxZones
+     * @param {number} resolution metros por celda
+     * @param {Array<{x0: number, y0: number, x1: number, y1: number}>} [forbidden] zonas prohibidas en celdas
+     * @returns {Array<{id: number, rects: Array<{x0: number, y0: number, x1: number, y1: number}>, coverage: number}>}
+     *  en el mismo orden; coverage es la parte de la habitación (0 a 1) que cubren sus zonas
+     */
+    planCleaning(ids, maxZones, resolution, forbidden = []) {
+        const width = this.data.width;
+        const plans = ids.map(id => {
+            const room = this.getRoom(id);
+            const pending = new Set(this.fitted?.get(room.id) ?? room.pixels);
+            const total = pending.size;
+            // COVER saca los rectángulos de mayor a menor: quedarse con los primeros es lo mismo que pedir menos
+            const rects = this.getCleaningRects(id, maxZones, resolution, forbidden);
+            const gains = rects.map(rect => {
+                const before = pending.size;
+
+                for (let y = rect.y0; y <= rect.y1; y++) {
+                    for (let x = rect.x0; x <= rect.x1; x++) {
+                        pending.delete(y * width + x);
+                    }
+                }
+
+                return before - pending.size;
+            });
+
+            return {id: room.id, rects: rects, gains: gains, total: total, count: Math.min(1, rects.length)};
+        });
+        let left = maxZones - plans.reduce((sum, plan) => {
+            return sum + plan.count;
+        }, 0);
+
+        if (left < 0) {
+            throw new Error(`No se pueden limpiar más de ${maxZones} habitaciones a la vez.`);
+        }
+
+        while (left > 0) {
+            let best;
+
+            for (const plan of plans) {
+                if (plan.count < plan.rects.length && (!best || plan.gains[plan.count] > best.gains[best.count])) {
+                    best = plan;
+                }
+            }
+            if (!best) {
+                break;
+            }
+
+            best.count++;
+            left--;
+        }
+
+        return plans.map(plan => {
+            const covered = plan.gains.slice(0, plan.count).reduce((sum, gain) => {
+                return sum + gain;
+            }, 0);
+
+            return {id: plan.id, rects: plan.rects.slice(0, plan.count), coverage: plan.total > 0 ? covered / plan.total : 0};
+        });
+    }
+
+    /**
      * @private
      * @param {number} id
      */
@@ -339,6 +406,16 @@ class CecotecVirtualRooms {
         });
 
         return roomCells === 0 || overlap / Math.min(roomCells, floorCount) >= CecotecVirtualRooms.MIN_MAP_OVERLAP;
+    }
+
+    /**
+     * @param {Array<number>} floor pares x, y planos
+     * @param {number} width
+     * @returns {boolean} si hay habitaciones y son de un mapa con este suelo. Sin suelo no se puede saber: no
+     */
+    matchesMap(floor, width) {
+        return this.hasRooms() && width === this.data.width && floor.length > 0 &&
+            CecotecVirtualRooms.MATCHES_FLOOR(this.data, floor, width);
     }
 
     /**

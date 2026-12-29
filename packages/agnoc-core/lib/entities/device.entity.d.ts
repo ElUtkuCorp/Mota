@@ -57,6 +57,8 @@ export declare class Device extends Entity<DeviceProps> {
     motaRawWorkMode?: number;
     /** Mota: si la última posición del firmware pertenece al recorrido (no, por ejemplo, en la vuelta a la base) */
     motaPoseDrawn?: boolean;
+    /** Mota: id del mapa del firmware al que pertenece la última posición */
+    motaPoseMapHeadId?: number;
     updateSystem(system: DeviceSystem): void;
     updateVersion(version: DeviceVersion): void;
     updateConfig(config: DeviceConfig): void;
