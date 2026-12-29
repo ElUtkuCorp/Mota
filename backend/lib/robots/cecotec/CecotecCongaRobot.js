@@ -922,7 +922,7 @@ module.exports = class CecotecCongaRobot extends ValetudoRobot {
      * como una recta que atraviesa paredes. El recorrido se parte en tramos en cada salto y los saltos no se dibujan.
      *
      * @param {import("@agnoc/core").DeviceMap} map
-     * @returns {Array<PathMapEntity>}
+     * @returns {Array<import("../../entities/map/entities/PathMapEntity")>}
      */
     getPathEntities(map) {
         // Mota: sin mapa debajo no hay recorrido que enseñar. Tras borrarlo, el firmware sigue mandando el historial
@@ -1084,6 +1084,19 @@ module.exports = class CecotecCongaRobot extends ValetudoRobot {
         }
 
         return this.virtualRooms.getCoverage(this.getMapPixels(map).floor, map.size.x) >= GOOD_MAP_MIN_ROOM_COVERAGE;
+    }
+
+    /**
+     * Mota: se comprueba con el mapa del firmware y no con el último ajuste (virtualRooms.stale), que no se actualiza
+     * mientras la espiral congela el mapa en pantalla
+     *
+     * @returns {boolean} si las habitaciones encajan con el mapa que tiene cargado el firmware
+     */
+    areRoomsOnFirmwareMap() {
+        const map = this.robot?.device.map;
+
+        return map !== undefined && !this.virtualRooms.stale &&
+            this.virtualRooms.matchesMap(this.getMapPixels(map).floor, map.size.x);
     }
 
     /**
@@ -1607,7 +1620,7 @@ module.exports = class CecotecCongaRobot extends ValetudoRobot {
                     y.push(s.pixels[i + 1]);
                 }
 
-                this.boundaryFill8(Math.round(this.median(x)), Math.round(this.median(y)), fullMap, s);
+                this.boundaryFill8(Math.round(this.median(x)), Math.round(this.median(y)), matrix, s);
             });
         }
 

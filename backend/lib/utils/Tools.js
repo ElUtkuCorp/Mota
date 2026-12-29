@@ -24,6 +24,30 @@ class Tools {
         }
     }
 
+    /**
+     * Mota: un corte de luz a mitad de un writeFileSync deja el archivo truncado; con un temporal y un rename queda el
+     * anterior o el nuevo, nunca uno a medias. Conserva los permisos y, si es un enlace, escribe en su destino.
+     *
+     * @param {string} file
+     * @param {string|Buffer} data
+     */
+    static WRITE_FILE_ATOMIC(file, data) {
+        const target = fs.existsSync(file) ? fs.realpathSync(file) : file;
+        const tmp = `${target}.tmp`;
+
+        try {
+            fs.writeFileSync(tmp, data, {flush: true});
+            if (fs.existsSync(target)) {
+                fs.chmodSync(tmp, fs.statSync(target).mode & 0o777);
+            }
+            fs.renameSync(tmp, target);
+        } catch (e) {
+            fs.rmSync(tmp, {force: true});
+
+            throw e;
+        }
+    }
+
     static ARE_SAME_FILES(filepath1, filepath2) {
         if (filepath1 === filepath2) {
             return true;

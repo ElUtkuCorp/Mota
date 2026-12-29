@@ -232,6 +232,9 @@ describe("Mota: zonas de la limpieza por habitaciones", () => {
                     },
                 },
                 virtualRooms: rooms,
+                areRoomsOnFirmwareMap: () => {
+                    return true;
+                },
                 getMapResolution: () => {
                     return RESOLUTION;
                 },
@@ -252,12 +255,8 @@ describe("Mota: zonas de la limpieza por habitaciones", () => {
                     return { id: String(id) };
                 }));
                 const areas = sent[sent.length - 1];
-                const maxPerRoom = Math.floor(10 / ids.length);
 
                 assert.ok(areas.length <= 10);
-                ids.forEach(id => {
-                    assert.ok(rooms.getCleaningRects(id, maxPerRoom, RESOLUTION, []).length <= maxPerRoom);
-                });
                 areas.forEach(a => {
                     const w = Math.abs(a[2].x - a[0].x);
                     const h = Math.abs(a[1].y - a[0].y);
@@ -282,6 +281,9 @@ describe("Mota: zonas de la limpieza por habitaciones", () => {
                     sent = areas;
                 } },
                 virtualRooms: rooms,
+                areRoomsOnFirmwareMap: () => {
+                    return true;
+                },
                 getMapResolution: () => {
                     return RESOLUTION;
                 },
@@ -317,5 +319,72 @@ describe("Mota: zonas de la limpieza por habitaciones", () => {
         ]);
 
         assert.deepStrictEqual(rects, [{ x0: 10, y0: 20, x1: 30, y1: 40 }]);
+    });
+
+    it("reparte las zonas que no usan las habitaciones pequeñas entre las grandes, sin dejar suelo", () => {
+        // Tres en L (dos zonas cada una) y cuatro que caben en una zona: justo 10
+        const L = (x, y) => {
+            return [...rectCells(x, y, 60, 60), ...rectCells(x, y + 60, 20, 20)];
+        };
+        const rooms = new CecotecVirtualRooms({});
+        rooms.data = {
+            width: WIDTH,
+            rooms: [L(0, 0), L(65, 0), L(130, 0), rectCells(0, 90, 30, 30), rectCells(40, 90, 30, 30), rectCells(80, 90, 30, 30), rectCells(120, 90, 30, 30)].map((pixels, i) => {
+                return { id: i + 1, name: `R${i + 1}`, pixels: pixels };
+            })
+        };
+        const plan = rooms.planCleaning([7, 1, 2, 3, 4, 5, 6], 10, RESOLUTION);
+
+        assert.deepStrictEqual(plan.map(p => {
+            return [p.id, p.rects.length, p.coverage];
+        }), [[7, 1, 1], [1, 2, 1], [2, 2, 1], [3, 2, 1], [4, 1, 1], [5, 1, 1], [6, 1, 1]]);
+
+        // Con menos zonas, todas reciben al menos una
+        assert.deepStrictEqual(rooms.planCleaning([1, 2, 3], 4, RESOLUTION).map(p => {
+            return p.rects.length;
+        }), [2, 1, 1]);
+        assert.throws(() => {
+            rooms.planCleaning([1, 2, 3], 2, RESOLUTION);
+        }, /más de 2 habitaciones/);
+    });
+
+    it("no limpia por habitaciones si el mapa del firmware es otro", async () => {
+        const CecotecCongaRobot = require("../../../../lib/robots/cecotec/CecotecCongaRobot");
+        const rooms = new CecotecVirtualRooms({});
+        rooms.data = { width: WIDTH, rooms: [{ id: 1, name: "A", pixels: rectCells(20, 30, 40, 40) }] };
+        let floor = [];
+        let sent = 0;
+        const robot = Object.create(CecotecCongaRobot.prototype, {
+            robot: { value: { device: { map: buildMap() }, cleanAreas: async () => {
+                sent++;
+            } } },
+            virtualRooms: { value: rooms },
+            getMapPixels: { value: () => {
+                return { floor: floor, walls: [] };
+            } },
+            getRestrictedZoneEntities: { value: () => {
+                return [];
+            } },
+        });
+        const capability = new CecotecMapSegmentationCapability({ robot: robot });
+        const toPairs = (cells) => {
+            return cells.flatMap(c => {
+                return [c % WIDTH, Math.floor(c / WIDTH)];
+            });
+        };
+        const clean = () => {
+            return capability.executeSegmentAction([{ id: "1" }, { id: "1" }]);
+        };
+
+        await assert.rejects(clean(), /no es el de las habitaciones/); // sin suelo
+        floor = toPairs(rectCells(100, 100, 40, 40));
+        await assert.rejects(clean(), /no es el de las habitaciones/); // otro mapa, con stale aún sin actualizar
+        floor = toPairs(rectCells(20, 30, 40, 40));
+        rooms.stale = true;
+        await assert.rejects(clean(), /no es el de las habitaciones/);
+        assert.strictEqual(sent, 0);
+        rooms.stale = false;
+        await clean();
+        assert.strictEqual(sent, 1);
     });
 });

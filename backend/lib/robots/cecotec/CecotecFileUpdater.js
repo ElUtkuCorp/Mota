@@ -247,7 +247,7 @@ class CecotecFileUpdater {
 
         // Con sitio para las dos, la anterior se conserva hasta que la nueva esté copiada y comprobada
         const prevFirst = status.space.freeBytes - uploaded.size < CecotecFileUpdater.RESERVE_BYTES;
-        // La configuración se copia desde aquí: Mota la reescribe sin rename y el script podría copiarla a medias
+        // La configuración se copia desde aquí, con el servicio en marcha, para que sea la de este momento
         CecotecFileUpdater.WRITE_ATOMIC(`${this.configPath}.prev.new`, fs.readFileSync(this.configPath));
         this.writePrevInfo();
         this.start("apply", uploaded.md5, prevFirst);
@@ -452,10 +452,7 @@ class CecotecFileUpdater {
      * @param {string|Buffer} data
      */
     static WRITE_ATOMIC(file, data) {
-        const tmp = `${file}.tmp`;
-
-        fs.writeFileSync(tmp, data, {flush: true});
-        fs.renameSync(tmp, file);
+        Tools.WRITE_FILE_ATOMIC(file, data);
     }
 
     /**

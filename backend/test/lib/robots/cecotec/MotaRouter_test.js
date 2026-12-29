@@ -109,6 +109,22 @@ describe("Mota: rutas de la API propia", () => {
         })).status, 200);
     });
 
+    it("sin Sec-Fetch-Site (por HTTP no llega) compara Origin con el equipo de destino", () => {
+        const isCrossSite = CecotecMotaRouter.IS_CROSS_SITE;
+
+        assert.strictEqual(isCrossSite({ host: "10.0.0.5" }), false);
+        assert.strictEqual(isCrossSite({ host: "10.0.0.5", origin: "http://10.0.0.5" }), false);
+        assert.strictEqual(isCrossSite({ host: "mota.local:8080", origin: "http://mota.local:8080" }), false);
+        assert.strictEqual(isCrossSite({ host: "[fe80::1]:80", origin: "http://[fe80::1]" }), false);
+        // Proxy inverso con HTTPS
+        assert.strictEqual(isCrossSite({ host: "mota.example", origin: "https://mota.example" }), false);
+        assert.strictEqual(isCrossSite({ host: "10.0.0.5", "x-forwarded-host": "mota.example", origin: "https://mota.example" }), false);
+
+        assert.strictEqual(isCrossSite({ host: "10.0.0.5", origin: "http://evil.example" }), true);
+        assert.strictEqual(isCrossSite({ host: "10.0.0.5", origin: "null" }), true);
+        assert.strictEqual(isCrossSite({ origin: "http://undefined.example" }), true);
+    });
+
     it("no restaura ni reinicia con una actualización en marcha", async () => {
         robot.updating = true;
         try {

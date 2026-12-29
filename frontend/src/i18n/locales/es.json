@@ -674,6 +674,15 @@
                 "confirmTitle": "¿Restaurar la configuración predeterminada de Mota?",
                 "confirmBody": "¿Seguro que quieres restaurar la configuración predeterminada? No afecta a la configuración wifi, a los datos del mapa, etc."
             },
+            "install": {
+                "title": "Instalar la aplicación",
+                "button": "Instalar",
+                "available": "Abre Mota en su propia ventana, con su icono, como cualquier otra aplicación.",
+                "installed": "Mota ya está instalada en este dispositivo.",
+                "ios": "En Safari, pulsa Compartir y elige \"Añadir a pantalla de inicio\".",
+                "insecure": "Has entrado por HTTP y el navegador solo deja instalar aplicaciones por HTTPS. Entra por una dirección HTTPS (por ejemplo, con un proxy inverso) o crea un acceso directo desde el menú del navegador.",
+                "manual": "Busca \"Instalar aplicación\" o \"Añadir a pantalla de inicio\" en el menú del navegador."
+            },
             "friendlyName": {
                 "title": "Nombre personalizado",
                 "description": "Nombre con el que el robot se anuncia en la red, en MQTT, etc."
@@ -1322,7 +1331,7 @@
     },
     "fileUpdate": {
         "title": "Actualizar desde archivo",
-        "explanation": "El robot no tiene Internet, así que Mota no puede descargar versiones nuevas por sí sola. Descarga en tu ordenador, desde la publicación de Mota, el binario que corresponda a tu robot (mota-armv7 o mota-armv7-lowmem) y el archivo SHA256SUMS, y sube aquí el binario.\nNo se instala nada hasta que confirmes que el SHA256 coincide y pulses «Instalar».",
+        "explanation": "El robot no tiene Internet, así que Mota no puede descargar versiones nuevas por sí sola. Descarga en tu ordenador, desde la publicación de Mota, el binario que corresponda a tu robot (valetudo-armv7 o valetudo-armv7-lowmem) y el archivo SHA256SUMS, y sube aquí el binario.\nNo se instala nada hasta que confirmes que el SHA256 coincide y pulses «Instalar».",
         "loadError": "No se ha podido cargar el estado de la actualización desde archivo: {{message}}",
         "megabytes": "{{value}} MB",
         "unknownVersion": "desconocida",

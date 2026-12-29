@@ -1,5 +1,6 @@
 const fs = require("fs");
 const Logger = require("../../Logger");
+const Tools = require("../../utils/Tools");
 
 /**
  * Mota: escritura y lectura de los archivos propios en la flash. Un corte de luz a mitad de un writeFileSync deja el
@@ -11,16 +12,7 @@ class CecotecFiles {
      * @param {string|Buffer} data
      */
     static WRITE_ATOMIC(file, data) {
-        const tmp = `${file}.tmp`;
-
-        try {
-            fs.writeFileSync(tmp, data, {flush: true});
-            fs.renameSync(tmp, file);
-        } catch (e) {
-            fs.rmSync(tmp, {force: true});
-
-            throw e;
-        }
+        Tools.WRITE_FILE_ATOMIC(file, data);
     }
 
     /**

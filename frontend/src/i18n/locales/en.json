@@ -674,6 +674,15 @@
                 "confirmTitle": "Restore default Mota configuration?",
                 "confirmBody": "Are you sure that you want to restore the default configuration? This will not affect Wi-Fi settings, Map data etc."
             },
+            "install": {
+                "title": "Install the app",
+                "button": "Install",
+                "available": "Opens Mota in its own window, with its own icon, like any other app.",
+                "installed": "Mota is already installed on this device.",
+                "ios": "In Safari, tap Share and choose \"Add to Home Screen\".",
+                "insecure": "You are using HTTP and browsers only allow installing apps over HTTPS. Open Mota through an HTTPS address (for example, a reverse proxy) or create a shortcut from the browser menu.",
+                "manual": "Look for \"Install app\" or \"Add to Home screen\" in the browser menu."
+            },
             "friendlyName": {
                 "title": "Custom Friendly Name",
                 "description": "Set a custom friendly name for Network Advertisement, MQTT etc."
@@ -1322,7 +1331,7 @@
     },
     "fileUpdate": {
         "title": "Update from file",
-        "explanation": "The robot has no Internet access, so Mota cannot download new versions by itself. On your computer, download from the Mota release the binary for your robot (mota-armv7 or mota-armv7-lowmem) and the SHA256SUMS file, and upload the binary here.\nNothing is installed until you confirm that the SHA256 matches and press “Install”.",
+        "explanation": "The robot has no Internet access, so Mota cannot download new versions by itself. On your computer, download from the Mota release the binary for your robot (valetudo-armv7 or valetudo-armv7-lowmem) and the SHA256SUMS file, and upload the binary here.\nNothing is installed until you confirm that the SHA256 matches and press “Install”.",
         "loadError": "The update-from-file status could not be loaded: {{message}}",
         "megabytes": "{{value}} MB",
         "unknownVersion": "unknown",

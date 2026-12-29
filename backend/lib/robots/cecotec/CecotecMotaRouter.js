@@ -27,9 +27,9 @@ class CecotecMotaRouter {
      */
     initRoutes() {
         // Mota: muchas rutas que escriben o reinician no llevan cuerpo JSON, así que otra web podría lanzarlas desde el
-        // navegador del usuario con un formulario. Los navegadores marcan esas peticiones con Sec-Fetch-Site
+        // navegador del usuario con un formulario
         this.router.use((req, res, next) => {
-            if (!["GET", "HEAD", "OPTIONS"].includes(req.method) && req.headers["sec-fetch-site"] === "cross-site") {
+            if (!["GET", "HEAD", "OPTIONS"].includes(req.method) && CecotecMotaRouter.IS_CROSS_SITE(req.headers)) {
                 Logger.warn(`Rejected a cross-site ${req.method} to /api/v2/mota${req.path}`);
                 res.sendStatus(403);
 
@@ -585,6 +585,38 @@ class CecotecMotaRouter {
 
     getRouter() {
         return this.router;
+    }
+
+    /**
+     * Los navegadores solo mandan Sec-Fetch-Site por HTTPS (o a localhost), y al robot se entra por HTTP. Origin lo
+     * mandan siempre en lo que no es GET ni HEAD: tiene que ser el mismo equipo al que va la petición. Sin Origin no es
+     * un navegador (curl, scripts). Se comparan los nombres sin puerto, que un proxy inverso puede cambiar.
+     *
+     * @param {import("http").IncomingHttpHeaders} headers
+     * @returns {boolean}
+     */
+    static IS_CROSS_SITE(headers) {
+        if (headers["sec-fetch-site"] === "cross-site") {
+            return true;
+        }
+        if (headers.origin === undefined) {
+            return false;
+        }
+
+        const hostname = (url) => {
+            try {
+                return new URL(url).hostname;
+            } catch (e) {
+                return undefined;
+            }
+        };
+        const origin = hostname(headers.origin); // "null" (iframe aislado, archivo local) no es una URL
+        // Una web ajena no puede poner X-Forwarded-Host sin permiso de CORS, que Mota no da
+        const targets = [headers.host, headers["x-forwarded-host"]].map(host => {
+            return hostname(`http://${host}`);
+        });
+
+        return origin === undefined || !targets.includes(origin);
     }
 
     /**
